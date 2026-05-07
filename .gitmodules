@@ -1,0 +1,3 @@
+[submodule "corpus-source"]
+	path = corpus-source
+	url = https://github.com/alfaben-ai/ksa-ai-evals.git

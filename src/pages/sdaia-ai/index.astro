@@ -1,0 +1,147 @@
+---
+import Base from '../../layouts/Base.astro';
+import FrameworkChip from '../../components/FrameworkChip.astro';
+import SourceQualityBadge from '../../components/SourceQualityBadge.astro';
+import { getCollection } from 'astro:content';
+
+const provisions = await getCollection('provisions',
+  ({ data, id }) => data.framework === 'sdaia_ai' && !id.includes('_index') && !id.endsWith('README.md')
+);
+
+// Sort: overview first, then principles by number
+function sortKey(id: string): string {
+  const slug = id.replace('sdaia_ai/', '').replace('.md', '');
+  if (slug === 'overview') return '0_';
+  if (slug.startsWith('principle_')) {
+    const order: Record<string, string> = {
+      'principle_fairness': '1',
+      'principle_humanity': '3',
+      'principle_reliability_safety': '5',
+      'principle_transparency': '6',
+      'principle_accountability': '7',
+    };
+    return `1_${order[slug] || '9'}`;
+  }
+  return `2_${slug}`;
+}
+
+const sorted = provisions.sort((a, b) => sortKey(a.id).localeCompare(sortKey(b.id)));
+
+function urlSlug(id: string): string {
+  return id.replace('sdaia_ai/', '').replace('.md', '').replace(/_/g, '-');
+}
+---
+
+<Base
+  title="SDAIA AI Ethics Principles"
+  description="The seven SDAIA AI Ethics Principles: Fairness, Privacy & Security, Humanity, Social & Environmental Benefits, Reliability & Safety, Transparency, Accountability."
+>
+  <section class="border-b border-border-subtle">
+    <div class="container-content py-16 lg:py-20">
+      <FrameworkChip framework="sdaia_ai" class="mb-6" />
+      <h1 class="text-display-lg font-semibold mb-6 max-w-3xl">
+        SDAIA AI Ethics Principles
+      </h1>
+      <p class="text-lg text-text-muted leading-relaxed max-w-3xl">
+        Saudi Arabia's national framework for ethical AI. Seven principles, four
+        risk tiers, lifecycle approach. Issued by the Saudi Data and Artificial
+        Intelligence Authority in September 2023. Principle-based and not directly
+        enforceable in its own right — applied alongside binding regulation
+        (PDPL) and through sectoral regulator expectations.
+      </p>
+
+      <div class="mt-10 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div>
+          <div class="eyebrow text-text-subtle mb-1">Authority</div>
+          <div class="text-sm">SDAIA</div>
+        </div>
+        <div>
+          <div class="eyebrow text-text-subtle mb-1">Issued</div>
+          <div class="text-sm">September 2023</div>
+        </div>
+        <div>
+          <div class="eyebrow text-text-subtle mb-1">Status</div>
+          <div class="text-sm text-text-muted">Principle-based</div>
+        </div>
+        <div>
+          <div class="eyebrow text-text-subtle mb-1">In corpus</div>
+          <div class="text-sm">{provisions.length} provisions</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container-content py-16">
+      <div class="max-w-3xl mb-10">
+        <p class="eyebrow mb-4">The seven principles</p>
+        <h2 class="text-display-md font-semibold mb-4">Principles in the corpus.</h2>
+        <p class="text-text-muted leading-relaxed">
+          v0.1 covers the principles most relevant to AI deployment decisions.
+          Principles 2 (Privacy &amp; Security) and 4 (Social &amp; Environmental
+          Benefits) are planned for v0.2.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        {sorted.map((p) => (
+          <a
+            href={`/sdaia-ai/${urlSlug(p.id)}/`}
+            class="block card card-hover group"
+          >
+            <div class="flex flex-wrap items-center gap-3 mb-3">
+              {p.data.citation && (
+                <span class="font-mono text-sm text-text">{p.data.citation}</span>
+              )}
+              {p.data.source_quality && (
+                <SourceQualityBadge quality={p.data.source_quality} class="text-[10px]" />
+              )}
+            </div>
+            <h3 class="text-lg font-semibold mb-2 group-hover:text-brand transition-colors">
+              {p.data.title || p.data.citation}
+            </h3>
+            {p.data.plain_language_summary && (
+              <p class="text-text-muted leading-relaxed text-sm">
+                {p.data.plain_language_summary}
+              </p>
+            )}
+            {!p.data.plain_language_summary && p.data.description && (
+              <p class="text-text-muted leading-relaxed text-sm">
+                {p.data.description}
+              </p>
+            )}
+            {p.data.tags && p.data.tags.length > 0 && (
+              <div class="flex flex-wrap gap-1.5 mt-4">
+                {p.data.tags.slice(0, 5).map((tag) => (
+                  <span class="text-[10px] text-text-subtle bg-bg border border-border-subtle rounded px-1.5 py-0.5">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-border-subtle bg-bg-subtle">
+    <div class="container-content py-16">
+      <div class="max-w-3xl">
+        <p class="eyebrow mb-4">Important context</p>
+        <h2 class="text-2xl font-semibold mb-4">Not legally binding directly.</h2>
+        <p class="text-text-muted leading-relaxed mb-4">
+          The SDAIA AI Ethics Principles are not directly enforceable. Compliance
+          is established indirectly through (1) the binding PDPL where AI ethics
+          violations involve personal data processing, (2) sectoral regulators
+          applying the principles within their authority, (3) procurement
+          consequences for entities working with the Saudi government.
+        </p>
+        <p class="text-text-muted leading-relaxed">
+          Defensible AI deployment in Saudi Arabia treats the principles as binding
+          via this indirect-enforcement pathway, not as optional guidance.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,382 @@
+/* ============================================================================
+   Font imports — self-hosted via @fontsource for privacy + performance
+   ============================================================================ */
+
+/* Inter — body */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+
+/* Geist — display headings */
+@import '@fontsource/geist-sans/400.css';
+@import '@fontsource/geist-sans/500.css';
+@import '@fontsource/geist-sans/600.css';
+@import '@fontsource/geist-sans/700.css';
+
+/* JetBrains Mono — code, monospace data */
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   THEME PALETTES — defined as CSS custom properties.
+   Tailwind theme tokens (in tailwind.config.mjs) read from these.
+   The :root block is the light theme; [data-theme="dark"] swaps to dark.
+   The inline script in Base.astro sets data-theme before paint to avoid flash.
+   ============================================================================ */
+
+:root,
+[data-theme="light"] {
+  /* Surfaces */
+  --color-bg: #ffffff;
+  --color-bg-surface: #ffffff;       /* cards on the section background */
+  --color-bg-raised: #f8fafc;        /* hover/elevated within cards */
+  --color-bg-subtle: #f8fafc;        /* sectioned page backgrounds */
+
+  /* Borders */
+  --color-border: #e2e8f0;           /* default — clearly visible */
+  --color-border-strong: #cbd5e1;    /* hover/emphasised */
+  --color-border-subtle: #f1f5f9;    /* dividers within sections */
+
+  /* Text — slate scale, near-black not pure-black */
+  --color-text: #0f172a;             /* primary, slate-900 */
+  --color-text-muted: #475569;       /* secondary, slate-600 */
+  --color-text-subtle: #64748b;      /* tertiary, slate-500 */
+  --color-text-inverse: #ffffff;     /* on brand-color backgrounds */
+
+  /* Brand — alfaben cyan, calibrated for both modes */
+  --color-brand: #06B6D4;
+  --color-brand-hover: #0891B2;
+  --color-brand-dim: #0E7490;
+  --color-brand-fade: rgba(6, 182, 212, 0.08);
+
+  /* Severity — sentinel-style status colours */
+  --color-severity-critical: #DC2626;     /* red-600, slightly darker for legibility */
+  --color-severity-warning: #D97706;      /* amber-600 */
+  --color-severity-success: #059669;      /* emerald-600 */
+  --color-severity-info: #2563EB;         /* blue-600 */
+
+  /* Framework dot colors — for the at-a-glance recognition pattern */
+  --color-framework-pdpl: #2563EB;        /* blue-600 — PDPL */
+  --color-framework-sdaia: #059669;       /* emerald-600 — SDAIA (distinct from brand cyan) */
+  --color-framework-nca: #D97706;         /* amber-600 — NCA */
+
+  /* Selection */
+  --color-selection-bg: #06B6D4;
+  --color-selection-fg: #ffffff;
+
+  /* Browser chrome theme color */
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  /* Surfaces — alfaben brand dark navy palette */
+  --color-bg: #0A0E1A;
+  --color-bg-surface: #131826;       /* cards */
+  --color-bg-raised: #1a2030;        /* hover/elevated */
+  --color-bg-subtle: #0e1320;        /* sectioned backgrounds */
+
+  /* Borders */
+  --color-border: #1F2937;
+  --color-border-strong: #334155;
+  --color-border-subtle: #161c2a;
+
+  /* Text — slate scale, near-white */
+  --color-text: #F1F5F9;             /* primary */
+  --color-text-muted: #94A3B8;       /* secondary */
+  --color-text-subtle: #64748B;      /* tertiary */
+  --color-text-inverse: #0A0E1A;     /* on brand-color backgrounds */
+
+  /* Brand — same hue, slightly lifted for dark legibility */
+  --color-brand: #06B6D4;
+  --color-brand-hover: #22D3EE;      /* cyan-400 — brighter on hover for dark */
+  --color-brand-dim: #0891B2;
+  --color-brand-fade: rgba(6, 182, 212, 0.12);
+
+  /* Severity — slightly brighter for dark backgrounds */
+  --color-severity-critical: #EF4444;
+  --color-severity-warning: #F59E0B;
+  --color-severity-success: #10B981;
+  --color-severity-info: #3B82F6;
+
+  /* Framework dots — slightly brighter on dark */
+  --color-framework-pdpl: #60A5FA;
+  --color-framework-sdaia: #34D399;
+  --color-framework-nca: #FBBF24;
+
+  /* Selection */
+  --color-selection-bg: #06B6D4;
+  --color-selection-fg: #0A0E1A;
+
+  /* Browser chrome theme color */
+  color-scheme: dark;
+}
+
+/* ============================================================================
+   Base layer — global resets and brand defaults
+   ============================================================================ */
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Smooth color transitions when theme toggles */
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: theme('fontFamily.sans');
+    line-height: 1.6;
+    min-height: 100vh;
+    /* Match smooth transition with html */
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Heading defaults — Geist for display feel */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: theme('fontFamily.display');
+    font-weight: 600;
+    color: var(--color-text);
+    letter-spacing: -0.01em;
+  }
+
+  /* Default link styling — brand cyan with subtle hover */
+  a {
+    color: var(--color-brand);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  a:hover {
+    color: var(--color-brand-hover);
+  }
+
+  /* Code blocks — semantic surface, framework-aware */
+  pre {
+    background-color: var(--color-bg-surface) !important;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    padding: 1rem;
+    overflow-x: auto;
+    font-size: 0.875rem;
+  }
+
+  code {
+    font-family: theme('fontFamily.mono');
+    font-size: 0.9em;
+  }
+
+  :not(pre) > code {
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 0.25rem;
+    padding: 0.125rem 0.375rem;
+    font-size: 0.875em;
+    color: var(--color-text);
+  }
+
+  /* Selection — readable contrast in either mode */
+  ::selection {
+    background-color: var(--color-selection-bg);
+    color: var(--color-selection-fg);
+  }
+
+  /* Subtle scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: 5px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-text-subtle);
+  }
+
+  /* Focus rings — visible in both themes */
+  *:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+}
+
+/* ============================================================================
+   Components — reusable patterns
+   ============================================================================ */
+
+@layer components {
+  /* All-caps eyebrow label */
+  .eyebrow {
+    @apply text-xs uppercase font-medium text-text-muted tracking-eyebrow;
+  }
+
+  /* Container constraint */
+  .container-content {
+    @apply mx-auto px-6 lg:px-8;
+    max-width: theme('maxWidth.content');
+  }
+
+  .container-prose {
+    @apply mx-auto px-6 lg:px-8;
+    max-width: 75ch;
+  }
+
+  /* Card */
+  .card {
+    @apply bg-bg-surface border border-border rounded-lg p-6;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .card-hover {
+    @apply hover:border-border-strong;
+  }
+  .card-link {
+    @apply card card-hover block;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full
+           font-medium text-sm
+           transition-colors duration-150
+           focus-visible:outline-none focus-visible:ring-2
+           focus-visible:ring-brand focus-visible:ring-offset-2;
+    background-color: var(--color-brand);
+    color: var(--color-text-inverse);
+  }
+  .btn-primary:hover {
+    background-color: var(--color-brand-hover);
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full
+           bg-bg-surface border border-border text-text font-medium text-sm
+           transition-colors duration-150
+           hover:bg-bg-raised hover:border-border-strong;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center gap-1 text-brand text-sm font-medium
+           hover:text-brand-hover transition-colors duration-150;
+  }
+
+  /* Framework chip */
+  .chip {
+    @apply inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-eyebrow;
+  }
+  .chip-dot {
+    @apply inline-block w-1.5 h-1.5 rounded-full;
+  }
+
+  /* Severity badges */
+  .severity-badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-mono uppercase tracking-wider;
+  }
+
+  /* Eyebrow divider */
+  .eyebrow-divider {
+    @apply border-t border-border my-12 lg:my-16;
+  }
+
+  /* Theme toggle button */
+  .theme-toggle {
+    @apply inline-flex items-center justify-center w-9 h-9 rounded-full
+           text-text-muted hover:text-text hover:bg-bg-surface
+           transition-colors duration-150
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand;
+  }
+}
+
+/* ============================================================================
+   Typography for provision pages — long-form reading experience
+   ============================================================================ */
+
+@layer components {
+  .prose-corpus {
+    @apply text-text leading-relaxed;
+  }
+
+  .prose-corpus h2 {
+    @apply text-2xl font-semibold mt-12 mb-4 text-text;
+    border-bottom: 1px solid var(--color-border-subtle);
+    padding-bottom: 0.5rem;
+  }
+
+  .prose-corpus h3 {
+    @apply text-lg font-semibold mt-8 mb-3 text-text;
+  }
+
+  .prose-corpus p {
+    @apply my-4 text-text;
+  }
+
+  .prose-corpus ul,
+  .prose-corpus ol {
+    @apply my-4 pl-6 space-y-2;
+  }
+
+  .prose-corpus ul {
+    list-style-type: disc;
+  }
+
+  .prose-corpus ol {
+    list-style-type: decimal;
+  }
+
+  .prose-corpus li {
+    @apply text-text;
+  }
+
+  .prose-corpus li::marker {
+    color: var(--color-text-muted);
+  }
+
+  .prose-corpus strong {
+    @apply font-semibold text-text;
+  }
+
+  .prose-corpus em {
+    @apply italic;
+  }
+
+  .prose-corpus blockquote {
+    @apply border-l-2 border-brand pl-4 my-6 italic text-text-muted;
+  }
+
+  .prose-corpus a {
+    @apply text-brand hover:text-brand-hover underline underline-offset-2;
+  }
+
+  .prose-corpus table {
+    @apply w-full my-6 text-sm;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .prose-corpus th {
+    @apply text-left font-semibold p-3 border-b border-border bg-bg-surface;
+  }
+
+  .prose-corpus td {
+    @apply p-3 border-b border-border-subtle;
+  }
+
+  .prose-corpus tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .prose-corpus hr {
+    @apply my-12 border-border;
+  }
+}

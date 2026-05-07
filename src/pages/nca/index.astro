@@ -1,0 +1,141 @@
+---
+import Base from '../../layouts/Base.astro';
+import FrameworkChip from '../../components/FrameworkChip.astro';
+import SourceQualityBadge from '../../components/SourceQualityBadge.astro';
+import { getCollection } from 'astro:content';
+
+const provisions = await getCollection('provisions',
+  ({ data, id }) => data.framework === 'nca' && !id.includes('_index') && !id.endsWith('README.md')
+);
+
+// Sort: overview first, then controls by domain-subdomain
+function sortKey(id: string): string {
+  const slug = id.replace('nca/', '').replace('.md', '');
+  if (slug === 'overview') return '0_';
+  if (slug.startsWith('control_')) {
+    return `1_${slug.replace('control_', '')}`;
+  }
+  return `2_${slug}`;
+}
+
+const sorted = provisions.sort((a, b) => sortKey(a.id).localeCompare(sortKey(b.id)));
+
+function urlSlug(id: string): string {
+  return id.replace('nca/', '').replace('.md', '').replace(/_/g, '-');
+}
+---
+
+<Base
+  title="NCA Essential Cybersecurity Controls"
+  description="National Cybersecurity Authority Essential Cybersecurity Controls (ECC). Mandatory cybersecurity baseline for government and critical infrastructure entities, including AI deployments."
+>
+  <section class="border-b border-border-subtle">
+    <div class="container-content py-16 lg:py-20">
+      <FrameworkChip framework="nca" class="mb-6" />
+      <h1 class="text-display-lg font-semibold mb-6 max-w-3xl">
+        Essential Cybersecurity Controls
+      </h1>
+      <p class="text-lg text-text-muted leading-relaxed max-w-3xl">
+        Mandatory cybersecurity baseline issued by the National Cybersecurity
+        Authority. 5 domains, 29 subdomains, 114 controls. Compulsory for
+        government entities and critical national infrastructure operators;
+        recommended best practice for all others.
+      </p>
+
+      <div class="mt-10 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div>
+          <div class="eyebrow text-text-subtle mb-1">Authority</div>
+          <div class="text-sm">NCA</div>
+        </div>
+        <div>
+          <div class="eyebrow text-text-subtle mb-1">Version</div>
+          <div class="text-sm">ECC-1:2018</div>
+        </div>
+        <div>
+          <div class="eyebrow text-text-subtle mb-1">Status</div>
+          <div class="text-sm text-brand">Mandatory (in scope)</div>
+        </div>
+        <div>
+          <div class="eyebrow text-text-subtle mb-1">In corpus</div>
+          <div class="text-sm">{provisions.length} provisions</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container-content py-16">
+      <div class="max-w-3xl mb-10">
+        <p class="eyebrow mb-4">Domains 1–4</p>
+        <h2 class="text-display-md font-semibold mb-4">Controls in the corpus.</h2>
+        <p class="text-text-muted leading-relaxed">
+          v0.1 covers the controls most relevant to AI/ML deployments: governance,
+          asset management, identity and access, system protection, data
+          protection, cryptography, logging, incident management, third-party,
+          and cloud (with the KSA-residency requirement). Domain 5 (Industrial
+          Control Systems) is out of scope for general AI governance.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        {sorted.map((p) => (
+          <a
+            href={`/nca/${urlSlug(p.id)}/`}
+            class="block card card-hover group"
+          >
+            <div class="flex flex-wrap items-center gap-3 mb-3">
+              {p.data.citation && (
+                <span class="font-mono text-sm text-text">{p.data.citation}</span>
+              )}
+              {p.data.source_quality && (
+                <SourceQualityBadge quality={p.data.source_quality} class="text-[10px]" />
+              )}
+            </div>
+            <h3 class="text-lg font-semibold mb-2 group-hover:text-brand transition-colors">
+              {p.data.title || p.data.citation}
+            </h3>
+            {p.data.plain_language_summary && (
+              <p class="text-text-muted leading-relaxed text-sm">
+                {p.data.plain_language_summary}
+              </p>
+            )}
+            {!p.data.plain_language_summary && p.data.description && (
+              <p class="text-text-muted leading-relaxed text-sm">
+                {p.data.description}
+              </p>
+            )}
+            {p.data.tags && p.data.tags.length > 0 && (
+              <div class="flex flex-wrap gap-1.5 mt-4">
+                {p.data.tags.slice(0, 5).map((tag) => (
+                  <span class="text-[10px] text-text-subtle bg-bg border border-border-subtle rounded px-1.5 py-0.5">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-border-subtle bg-bg-subtle">
+    <div class="container-content py-16">
+      <div class="max-w-3xl">
+        <p class="eyebrow mb-4">ECC-2:2024 update</p>
+        <h2 class="text-2xl font-semibold mb-4">A note on versions.</h2>
+        <p class="text-text-muted leading-relaxed mb-4">
+          NCA published ECC-2 in 2024 as a refinement of ECC-1:2018. As of writing,
+          the official English version of ECC-2 has not been published; the corpus
+          reflects ECC-1:2018, the current published English baseline. ECC-2 control
+          mappings will be added once the official translation becomes available.
+        </p>
+        <p class="text-text-muted leading-relaxed">
+          For organisations subject to ECC-2 today: open an issue in the GitHub
+          repo with the specific control mapping you need and we'll prioritise
+          accordingly.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

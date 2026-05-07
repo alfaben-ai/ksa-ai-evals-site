@@ -1,0 +1,46 @@
+---
+/**
+ * alfaben logo (full lockup or monogram).
+ *
+ * The official assets in /public/ are white-on-transparent — designed for
+ * dark backgrounds. On light theme we apply a CSS invert filter to flip
+ * the white wordmark and monogram strokes to black.
+ *
+ * The filter approach works because the logos are pure monochrome with
+ * transparency. For brand assets with colour, we'd need separate files.
+ */
+export interface Props {
+  variant?: 'full' | 'monogram';
+  class?: string;
+  alt?: string;
+}
+const {
+  variant = 'full',
+  class: className = '',
+  alt = 'ALFABEN',
+} = Astro.props;
+
+const src = variant === 'full' ? '/logo-full.png' : '/monogram.png';
+
+// The full lockup is wider (~1320×340 source); display as ~160×40
+// The monogram is square (~512×512); display as ~32×32
+const dims = variant === 'full'
+  ? { width: 160, height: 40 }
+  : { width: 32, height: 32 };
+---
+<img
+  src={src}
+  alt={alt}
+  width={dims.width}
+  height={dims.height}
+  class:list={['alfaben-logo', className]}
+/>
+
+<style>
+  /* The brand assets are white-on-transparent for dark mode.
+     In light mode, invert to black-on-transparent.
+     This is a global selector because the parent <html> carries the theme. */
+  :global([data-theme="light"]) .alfaben-logo {
+    filter: invert(1);
+  }
+</style>

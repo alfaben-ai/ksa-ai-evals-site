@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import Provision from '../../layouts/Provision.astro';
+
+export async function getStaticPaths() {
+  const provisions = await getCollection('provisions',
+    ({ data, id }) => data.framework === 'sdaia_ai' && !id.startsWith('sdaia_ai/_')
+  );
+  return provisions.map((entry) => ({
+    params: {
+      slug: entry.slug.replace('sdaia_ai/', '').replace(/_/g, '-'),
+    },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+---
+<Provision entry={entry} />

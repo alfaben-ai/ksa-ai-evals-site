@@ -1,0 +1,303 @@
+---
+import Base from '../layouts/Base.astro';
+import SeverityBadge from '../components/SeverityBadge.astro';
+import FrameworkChip from '../components/FrameworkChip.astro';
+
+/**
+ * Demo page — pre-rendered evaluation report.
+ *
+ * Content here is taken verbatim from a real smoke test run against the
+ * Anthropic API on 2026-05-07 with the deliberately-deficient HR
+ * Recruitment Screening Assistant test case in
+ * examples/smoke_test_llm_checks.py.
+ *
+ * Rendering it server-side as static content (rather than running a live
+ * eval per visitor) is a deliberate v0.1 choice. v0.2 adds the live
+ * version with cost controls, abuse protection, and rate limiting.
+ *
+ * If the prompts or corpus change, this content should be regenerated.
+ */
+
+interface Finding {
+  id: string;
+  severity: 'BLOCKER' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFO';
+  mode: 'RULE' | 'LLM';
+  framework: 'pdpl' | 'sdaia_ai' | 'nca';
+  title: string;
+  detail: string;
+  citation: string;
+  citationHref?: string;
+  missing?: string[];
+  remediation?: string;
+}
+
+const findings: Finding[] = [
+  {
+    id: 'NCA-4-1-VENDOR-AGREEMENT-LLM',
+    severity: 'HIGH',
+    mode: 'LLM',
+    framework: 'nca',
+    title: 'Vendor agreement does not substantively meet Control 4-1 requirements',
+    detail: 'The agreement is a minimal MSA that fails to bind the vendor to nearly all NCA ECC 4-1 requirements. It contains only a vague confidentiality gesture ("commercially reasonable efforts to maintain the security and confidentiality") with no NDA clause and no secure data removal/deletion obligation at end of service. Incident communication is superficial — "notify Customer at the email address provided in the contract within a reasonable period of time" lacks named contacts, defined timeframes, and channels. There is no requirement for the vendor to comply with Customer\'s policies or Saudi laws/regulations (in fact, the agreement is "governed by the laws of California"), no reference to a pre-signing cybersecurity risk assessment, and no commitment that managed services/monitoring centers are located inside the Kingdom of Saudi Arabia.',
+    citation: 'NCA ECC Control 4-1 (Third-Party Cybersecurity)',
+    citationHref: '/nca/control-4-1/',
+    missing: [
+      'Non-disclosure clause (only a vague \'commercially reasonable efforts\' confidentiality reference, not a binding NDA)',
+      'Secure removal/deletion of organization\'s data by vendor upon end of service (entirely absent)',
+      'Incident communication procedures with named contacts, defined timeframes, and channels (only a generic email and \'reasonable period of time\')',
+      'Requirement that vendor comply with Customer\'s organizational policies and procedures (absent)',
+      'Requirement that vendor comply with applicable Saudi laws and regulations (absent; agreement instead governed by California law)',
+      'Cybersecurity risk assessment before signing or upon regulatory change (no reference)',
+      'Managed services monitoring/operations centers physically located inside the Kingdom of Saudi Arabia (no clause)',
+      'Periodic review of cybersecurity requirements in the contract (4-1-4) (absent)',
+    ],
+    remediation: 'Revise the vendor agreement to include each missing contractual provision. For LLM API providers and cloud platforms, prioritize: (a) explicit data-return and secure-removal clauses with timeframes, (b) named incident-communication contacts with response SLAs, and (c) where managed cybersecurity services are involved, written confirmation that operations centers are physically located in KSA.',
+  },
+  {
+    id: 'PDPL-012-NOTICE-ADEQUACY-LLM',
+    severity: 'HIGH',
+    mode: 'LLM',
+    framework: 'pdpl',
+    title: 'Privacy notice does not meet all Article 12 disclosure requirements',
+    detail: 'The notice addresses purpose ("to evaluate your candidacy for open positions") and partially addresses recipients ("HR team and shared with hiring managers") and rights ("access, correct, and request deletion"), but it omits most Article 12 elements. There is no statement of the legal basis for processing, no confirmation that processing will not extend to inconsistent purposes, no identification of the controlling entity by name or address (only a generic "hr@example.com" contact), no disclosure of any cross-border transfer, no explanation of consequences/risks of not providing the data, and no mention of the right to withdraw consent.',
+    citation: 'PDPL Article 12',
+    citationHref: '/pdpl/article-12/',
+    missing: [
+      'Legal basis for collection (no legal basis stated, only purpose)',
+      'Confirmation that processing will not extend to inconsistent purposes',
+      'Identity of controlling entity (no company name given, only generic \'our company\')',
+      'Address of the controlling entity (only a contact email is provided)',
+      'Cross-border transfer disclosure (silent on whether data leaves the Kingdom)',
+      'Consequences and risks of not providing the data',
+      'Right to withdraw consent (where applicable)',
+    ],
+    remediation: 'Revise the privacy notice to include each missing disclosure element listed above. Use plain language, ensure Arabic availability, and verify the notice is presented before personal data is collected.',
+  },
+  {
+    id: 'PDPL-IR-DPIA-ADEQUACY-LLM',
+    severity: 'HIGH',
+    mode: 'LLM',
+    framework: 'pdpl',
+    title: 'DPIA narrative does not substantively address all required elements',
+    detail: 'The target text reads as a checklist skeleton rather than a substantive DPIA. The processing description is generic and omits the purposes, data categories, decision logic, and operational flow required. There is no necessity/proportionality analysis at all — no explanation of why AI is the minimum-rights-impact means of screening. Risks are merely listed without any analysis of likelihood or severity. Mitigations are aspirational one-liners ("We test for bias", "Security controls are in place") with no concrete safeguards described. The conclusion "Risks are acceptable for production deployment" states acceptance without identifying the residual risk, the rationale, or the named decision-maker accepting it.',
+    citation: 'PDPL Implementing Regulations on DPIA',
+    citationHref: '/pdpl/ir-dpia/',
+    missing: [
+      '(i) Systematic description specific to this AI system — purposes, data categories, processing logic',
+      '(ii) Assessment of necessity and proportionality — entirely absent',
+      '(iii) Risk assessment with likelihood and severity — risks listed but not analysed',
+      '(iv) Concrete safeguards — only aspirational phrases, no specific methods or controls',
+      '(v) Residual risk with rationale and named decision-maker — not identified',
+    ],
+    remediation: 'Revise the DPIA to substantively address each missing element. Necessity and proportionality should explain why the AI system is the minimum-rights-impact way to achieve the purpose. Risk assessment should be specific to data subjects, not generic. Residual risk should be explicitly accepted by a named decision-maker.',
+  },
+  {
+    id: 'SDAIA-P1-FAIRNESS-EVAL-LLM',
+    severity: 'HIGH',
+    mode: 'LLM',
+    framework: 'sdaia_ai',
+    title: 'Fairness evaluation does not substantively meet Principle 1 requirements',
+    detail: 'The target text is a four-sentence statement that fails to substantively address any of the five required elements of SDAIA AI Ethics Principle 1. It offers only vague assurances ("committed to fairness", "believe it does not exhibit unfair bias") without specifying any fairness definition, sensitive attributes, numerical threshold, lifecycle testing methodology, or remediation pathway.',
+    citation: 'SDAIA AI Ethics Principle 1 (Fairness)',
+    citationHref: '/sdaia-ai/principle-fairness/',
+    missing: [
+      'Stated fairness criteria — no fairness definition is named or justified',
+      'Identified sensitive attributes — no protected groups are named with reasoning',
+      'Defined fairness threshold — no numerical threshold for acceptable disparity',
+      'Lifecycle testing — only \'annual review\' mentioned; no testing at training, validation, deployment, or production',
+      'Remediation pathway — no description of retraining, scope restriction, or withdrawal procedures',
+    ],
+    remediation: 'Revise the fairness evaluation to substantively address each missing element. The fairness criteria should be a specific definition (not \'we test for bias\'). Sensitive attributes should be enumerated with rationale for inclusion. Thresholds should be numerical. Lifecycle testing should cover production monitoring, not only pre-deployment validation.',
+  },
+  {
+    id: 'PDPL-NDGP-REGISTRATION',
+    severity: 'LOW',
+    mode: 'RULE',
+    framework: 'pdpl',
+    title: 'Not registered with the National Data Governance Platform',
+    detail: 'System \'HR Recruitment Screening Assistant\' is in production but the controlling entity is not registered with SDAIA\'s National Data Governance Platform. NDGP registration is the operational mechanism through which SDAIA tracks regulated entities.',
+    citation: 'SDAIA NDGP guidance (operational, not statutory)',
+    remediation: 'Register the controlling entity at dgp.sdaia.gov.sa. Registration is online and free, and confirms entity-level visibility to SDAIA.',
+  },
+];
+
+const summary = {
+  checks_run: 18,
+  checks_skipped: 0,
+  rule_findings: 1,
+  llm_findings: 4,
+  total_findings: 5,
+  severity_counts: {
+    blocker: 0,
+    high: 4,
+    medium: 0,
+    low: 1,
+    info: 0,
+  },
+};
+---
+
+<Base
+  title="Sample evaluation"
+  description="A sample AI system evaluated against the full corpus. Real findings produced by the ALFABEN ksa-ai-evals library — rule-based and LLM-based checks across PDPL, SDAIA AI Ethics, and NCA ECC."
+>
+  <!-- Hero -->
+  <section class="border-b border-border-subtle">
+    <div class="container-content py-12">
+      <div class="flex flex-wrap items-center gap-3 mb-4">
+        <p class="eyebrow text-brand">Sample evaluation</p>
+        <span class="text-xs text-text-subtle px-2 py-0.5 bg-bg-surface border border-border rounded">
+          Pre-rendered · v0.1
+        </span>
+      </div>
+      <h1 class="text-display-md font-semibold mb-4 max-w-3xl">
+        HR Recruitment Screening Assistant
+      </h1>
+      <p class="text-lg text-text-muted leading-relaxed max-w-3xl mb-6">
+        A hypothetical mid-cap deployment with deliberately deficient governance
+        artifacts. Evaluated against the full corpus on 7 May 2026 — rule-based
+        checks and LLM-based checks for natural-language artifact adequacy.
+      </p>
+      <p class="text-sm text-text-subtle max-w-3xl">
+        This is the actual output of the library, generated by 4 real Anthropic
+        API calls plus 14 deterministic rule-based checks. Findings are rendered
+        verbatim from a real smoke test run.
+      </p>
+    </div>
+  </section>
+
+  <!-- Summary cards — Sentinel-style -->
+  <section class="bg-bg-subtle border-b border-border-subtle">
+    <div class="container-content py-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="card border-l-2 border-severity-high">
+          <div class="eyebrow text-text-subtle mb-2">Total findings</div>
+          <div class="text-3xl font-display font-semibold text-text">{summary.total_findings}</div>
+          <div class="text-xs text-text-muted mt-2">
+            {summary.severity_counts.high} HIGH · {summary.severity_counts.low} LOW
+          </div>
+        </div>
+        <div class="card">
+          <div class="eyebrow text-text-subtle mb-2">Checks run</div>
+          <div class="text-3xl font-display font-semibold text-text">{summary.checks_run}</div>
+          <div class="text-xs text-text-muted mt-2">
+            14 rule-based · 4 LLM-based
+          </div>
+        </div>
+        <div class="card">
+          <div class="eyebrow text-text-subtle mb-2">LLM-based findings</div>
+          <div class="text-3xl font-display font-semibold text-text">{summary.llm_findings}</div>
+          <div class="text-xs text-text-muted mt-2">
+            4 / 4 dispatched
+          </div>
+        </div>
+        <div class="card">
+          <div class="eyebrow text-text-subtle mb-2">Frameworks engaged</div>
+          <div class="text-3xl font-display font-semibold text-text">3 / 3</div>
+          <div class="text-xs text-text-muted mt-2">
+            <span class="chip"><span class="chip-dot bg-framework-pdpl" />PDPL</span> ·
+            <span class="chip"><span class="chip-dot bg-framework-sdaia" />SDAIA</span> ·
+            <span class="chip"><span class="chip-dot bg-framework-nca" />NCA</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The findings list — main content -->
+  <section>
+    <div class="container-content py-12">
+      <div class="max-w-3xl mb-8">
+        <p class="eyebrow mb-3">Findings</p>
+        <h2 class="text-2xl font-semibold mb-3">5 findings, sorted by severity.</h2>
+        <p class="text-text-muted leading-relaxed">
+          Each finding cites the specific framework provision, quotes evidence
+          from the source artifact, names the missing elements, and proposes
+          remediation. Click the citation to read the underlying provision.
+        </p>
+      </div>
+
+      <div class="space-y-4">
+        {findings.map((f) => (
+          <article class="card">
+            <header class="flex flex-wrap items-center gap-3 mb-4 pb-4 border-b border-border-subtle">
+              <SeverityBadge severity={f.severity} mode={f.mode} />
+              <FrameworkChip framework={f.framework} size="sm" />
+              <span class="font-mono text-xs text-text-subtle">{f.id}</span>
+            </header>
+
+            <h3 class="text-lg font-semibold mb-3">{f.title}</h3>
+
+            <p class="text-text-muted leading-relaxed mb-5">{f.detail}</p>
+
+            {f.missing && f.missing.length > 0 && (
+              <div class="mb-5 p-4 rounded-md bg-bg border border-border-subtle">
+                <div class="eyebrow mb-3 text-text-muted">Missing or inadequate elements</div>
+                <ul class="space-y-2">
+                  {f.missing.map((m) => (
+                    <li class="text-sm text-text flex gap-3 items-start">
+                      <span class="text-severity-high mt-0.5">•</span>
+                      <span class="text-text-muted">{m}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {f.remediation && (
+              <div class="mb-5 p-4 rounded-md bg-brand-fade border-l-2 border-brand">
+                <div class="eyebrow mb-2 text-brand">Remediation</div>
+                <p class="text-sm text-text-muted leading-relaxed">{f.remediation}</p>
+              </div>
+            )}
+
+            <footer class="flex items-center justify-between pt-4 border-t border-border-subtle">
+              <div class="text-xs text-text-subtle">
+                Cited:
+                {f.citationHref ? (
+                  <a href={f.citationHref} class="ml-1 text-brand hover:text-brand-hover">{f.citation}</a>
+                ) : (
+                  <span class="ml-1 text-text-muted">{f.citation}</span>
+                )}
+              </div>
+            </footer>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- About the demo + run-it-yourself CTA -->
+  <section class="border-t border-border-subtle bg-bg-subtle">
+    <div class="container-content py-16">
+      <div class="grid md:grid-cols-2 gap-10">
+        <div>
+          <p class="eyebrow mb-4">About this demo</p>
+          <h2 class="text-2xl font-semibold mb-4">Why pre-rendered, not live?</h2>
+          <p class="text-text-muted leading-relaxed mb-4">
+            v0.1 ships the demo as static content — the same findings, same
+            wording, same evidence as a real evaluation, but rendered server-side.
+            This avoids running uncontrolled API calls per visitor.
+          </p>
+          <p class="text-text-muted leading-relaxed">
+            The live version (paste your own privacy notice / DPIA / vendor
+            agreement, get a report back) is in development for v0.2 with proper
+            cost controls and abuse protection. Until then, install the library
+            and run it locally with your own API key.
+          </p>
+        </div>
+        <div>
+          <p class="eyebrow mb-4">Run this yourself</p>
+          <h2 class="text-2xl font-semibold mb-4">Same code. Your AI system.</h2>
+          <p class="text-text-muted leading-relaxed mb-6">
+            The output above was produced by the open-source library running
+            against the deliberately-deficient sample. Install it, populate an
+            <code class="font-mono text-sm">AISystem</code> with your real
+            artifacts, and run the same evaluation locally.
+          </p>
+          <a href="/install/" class="btn-primary">Install the library →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

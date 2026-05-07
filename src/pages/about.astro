@@ -1,0 +1,148 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="About"
+  description="About the ksa-ai-evals project — what it is, who maintains it, how it's built, and how it relates to the ALFABEN Sentinel commercial product."
+>
+  <section class="border-b border-border-subtle">
+    <div class="container-content py-16 lg:py-20">
+      <p class="eyebrow mb-6 text-brand">About this project</p>
+      <h1 class="text-display-lg font-semibold mb-6 max-w-3xl">
+        Open-source infrastructure for Saudi AI governance.
+      </h1>
+      <p class="text-lg text-text-muted leading-relaxed max-w-3xl">
+        Most regulatory text exists as PDFs locked behind government portals. The
+        gap between a published regulation and "what does this mean for my AI
+        deployment" is usually filled by expensive consulting hours. This project
+        moves that gap into the open.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container-content py-16">
+      <div class="max-w-3xl prose-corpus">
+        <p class="eyebrow text-text-muted">What this is</p>
+        <h2 class="!mt-2">A structured, citable corpus.</h2>
+        <p>
+          Saudi AI governance frameworks — PDPL, SDAIA AI Ethics Principles, NCA
+          Essential Cybersecurity Controls — rendered as machine-readable
+          markdown with operational interpretation, applicability metadata,
+          cross-framework relationships, and source-quality attribution.
+        </p>
+        <p>
+          Plus a Python library that runs evaluations against the corpus: rule-based
+          checks for deterministic compliance questions and LLM-based checks for
+          natural-language artifact adequacy (privacy notices, DPIAs, vendor
+          agreements, fairness evaluations).
+        </p>
+
+        <h2>How it's built</h2>
+        <p>
+          Each provision is a markdown file with rich YAML frontmatter: applicability
+          rules, relationship pointers to other provisions, source-quality flags,
+          tags. The library reads the corpus at runtime; the website renders it as
+          web pages. Both paths use the same source files — the corpus is the single
+          source of truth.
+        </p>
+        <p>
+          We use LLM-based reasoning carefully and only where rule-based logic
+          can't reach: judging whether a documented privacy notice substantively
+          covers Article 12, whether a DPIA narrative addresses each required
+          element, etc. Each LLM check has a documented prompt, retrieves the
+          relevant provision text as context, and produces structured output that
+          becomes a Finding with citations and missing-element specifics.
+        </p>
+
+        <h2>Source quality, transparently</h2>
+        <p>
+          Most files are flagged
+          <code>paraphrase_from_secondary_sources</code> — meaning we have not
+          worked from the binding Arabic original. Where we have access to
+          official English releases (NCA ECC PDF, for instance), we mark them
+          <code>official_en_pdf</code>. Where we're working from a published
+          unofficial translation, that's flagged too.
+        </p>
+        <p>
+          The badges are visible on every provision page. They are not a
+          marketing detail — they are an explicit invitation to expert reviewers
+          to send corrections via GitHub issues. The path to v0.2 is reviewer
+          feedback against these flagged files.
+        </p>
+
+        <h2>What this isn't</h2>
+        <p>
+          <strong>This is not legal advice.</strong> The corpus is reference
+          content for engineers and compliance teams, not a substitute for
+          counsel. Where the binding Arabic original differs from any English
+          version, the Arabic always controls.
+        </p>
+        <p>
+          <strong>This is not comprehensive yet.</strong> v0.1 covers three
+          frameworks. Sectoral regulators (SAMA for finance, SFDA for healthcare,
+          NDMO for government data management, SDAIA Generative AI Guidelines
+          across the board) are planned for v0.2 and v0.3. A financial
+          institution's compliance posture is incomplete without SAMA. A
+          hospital's without SFDA.
+        </p>
+        <p>
+          <strong>This is not a replacement for human review.</strong> The
+          LLM-based checks surface gaps with specific evidence; they do not make
+          the judgment that an evaluation is complete. A finding is the start of
+          a conversation with the responsible humans, not the end.
+        </p>
+
+        <h2>Who maintains it</h2>
+        <p>
+          Built and maintained by <a href="https://alfaben.app">ALFABEN</a>, a
+          Saudi-focused AI governance company. The open-source corpus and library
+          are developed alongside our commercial AI governance platform
+          (<a href="https://sentinel.alfaben.app">Sentinel</a>). Contributions are
+          welcome from anyone — Saudi-licensed counsel, compliance officers,
+          AI engineers, researchers — and especially valued from people working
+          inside Saudi-regulated entities who can ground-truth interpretations
+          against actual enforcement practice.
+        </p>
+
+        <h2>Relationship to the commercial product</h2>
+        <p>
+          ALFABEN Sentinel is a commercial AI governance platform built on
+          principles compatible with this corpus. The corpus and the library are
+          open source under Apache 2.0 — usable independently, embeddable in
+          competitor products, vendorable without restriction. We believe the
+          underlying regulatory data should be open infrastructure, not proprietary
+          moat.
+        </p>
+        <p>
+          The commercial product layers added capabilities on top: continuous
+          monitoring across multiple AI systems in an organisation, board-level
+          reporting, integration with enterprise data sources, sector-specific
+          configurations, and managed support. Those are the parts where being
+          commercial matters. The reference corpus and the eval library don't
+          need to be.
+        </p>
+
+        <h2>License &amp; attribution</h2>
+        <p>
+          Library code and the corpus content are both Apache 2.0 licensed.
+          Citing the corpus in academic work, regulatory submissions, or
+          derivative tooling is welcomed; please reference the relevant
+          provision file by its GitHub URL or its
+          <code>frameworks.alfaben.app</code> page URL.
+        </p>
+
+        <h2>Get in touch</h2>
+        <p>
+          For corrections to the corpus,
+          <a href="https://github.com/alfaben-ai/ksa-ai-evals/issues/new/choose">open an issue</a>.
+          For usage questions or integration help,
+          <a href="https://github.com/alfaben-ai/ksa-ai-evals/discussions">start a discussion</a>.
+          For commercial inquiries about Sentinel or expert review partnerships,
+          <a href="mailto:hello@alfaben.app">hello@alfaben.app</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

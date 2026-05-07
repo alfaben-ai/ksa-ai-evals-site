@@ -1,0 +1,223 @@
+---
+import Base from './Base.astro';
+import FrameworkChip from '../components/FrameworkChip.astro';
+import SourceQualityBadge from '../components/SourceQualityBadge.astro';
+import type { CollectionEntry } from 'astro:content';
+
+export interface Props {
+  entry: CollectionEntry<'provisions'>;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await entry.render();
+
+// Format the framework name for breadcrumbs
+const frameworkPaths: Record<string, { label: string; href: string }> = {
+  pdpl: { label: 'PDPL', href: '/pdpl/' },
+  sdaia_ai: { label: 'SDAIA AI Ethics', href: '/sdaia-ai/' },
+  nca: { label: 'NCA ECC', href: '/nca/' },
+};
+const fwPath = frameworkPaths[data.framework];
+
+// Build the GitHub edit link for the "found an error?" feedback loop
+const slugInRepo = entry.id; // e.g. "pdpl/article_13.md"
+const editUrl = `https://github.com/alfaben-ai/ksa-ai-evals/edit/main/ksa_ai_evals/corpus/${slugInRepo}`;
+const issueUrl = `https://github.com/alfaben-ai/ksa-ai-evals/issues/new?template=corpus-correction.yml&file_path=ksa_ai_evals/corpus/${slugInRepo}`;
+
+/**
+ * Convert a corpus reference like "pdpl/article_13" or "sdaia_ai/principle_fairness"
+ * to the website URL. Framework prefix maps to its URL form (sdaia_ai -> sdaia-ai),
+ * the rest of the path has all underscores converted to hyphens.
+ */
+function relToUrl(rel: string): string {
+  const parts = rel.split('/');
+  if (parts.length < 2) return `/${rel.replace(/_/g, '-')}/`;
+  const fwUrl = parts[0] === 'sdaia_ai' ? 'sdaia-ai' : parts[0];
+  const slugPart = parts.slice(1).join('/').replace(/_/g, '-');
+  return `/${fwUrl}/${slugPart}/`;
+}
+
+// Page metadata
+const pageTitle = data.title || data.citation || entry.slug;
+const pageDescription = data.description ||
+  data.plain_language_summary ||
+  `${data.citation || ''} — reference content for Saudi AI governance.`;
+---
+
+<Base title={pageTitle} description={pageDescription}>
+  <article class="container-content py-12 lg:py-16">
+    <!-- Breadcrumbs -->
+    <nav class="text-sm text-text-muted mb-6 flex items-center gap-2" aria-label="Breadcrumb">
+      <a href="/" class="hover:text-text">Home</a>
+      <span class="text-text-subtle">/</span>
+      {fwPath && (
+        <>
+          <a href={fwPath.href} class="hover:text-text">{fwPath.label}</a>
+          <span class="text-text-subtle">/</span>
+        </>
+      )}
+      <span class="text-text">{data.id}</span>
+    </nav>
+
+    <!-- Header block: framework, citation, source quality -->
+    <header class="mb-10">
+      <div class="flex flex-wrap items-center gap-3 mb-4">
+        <FrameworkChip framework={data.framework} />
+        {data.citation && (
+          <span class="text-sm text-text-muted font-mono">{data.citation}</span>
+        )}
+        {data.source_quality && (
+          <SourceQualityBadge quality={data.source_quality} />
+        )}
+      </div>
+
+      <h1 class="text-display-md font-semibold mb-4">{pageTitle}</h1>
+
+      {data.description && (
+        <p class="text-lg text-text-muted leading-relaxed max-w-prose">
+          {data.description}
+        </p>
+      )}
+
+      {data.plain_language_summary && (
+        <div class="mt-6 p-5 rounded-lg bg-brand-fade border-l-2 border-brand">
+          <div class="eyebrow text-brand mb-2">Plain language</div>
+          <p class="text-text leading-relaxed">{data.plain_language_summary}</p>
+        </div>
+      )}
+    </header>
+
+    <div class="grid lg:grid-cols-[1fr_280px] gap-12">
+      <!-- Main content -->
+      <div class="prose-corpus min-w-0">
+        <Content />
+      </div>
+
+      <!-- Sidebar with metadata -->
+      <aside class="space-y-6 lg:sticky lg:top-8 self-start">
+        {data.tags && data.tags.length > 0 && (
+          <div>
+            <h3 class="eyebrow mb-3">Tags</h3>
+            <div class="flex flex-wrap gap-1.5">
+              {data.tags.map((tag) => (
+                <span class="text-xs text-text-muted bg-bg-surface border border-border-subtle rounded px-2 py-0.5">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {data.applies_to && (
+          <div>
+            <h3 class="eyebrow mb-3">Applies to</h3>
+            <dl class="text-xs space-y-2">
+              {data.applies_to.system_capabilities && data.applies_to.system_capabilities.length > 0 && (
+                <div>
+                  <dt class="text-text-subtle">Capabilities</dt>
+                  <dd class="text-text-muted">{data.applies_to.system_capabilities.join(', ')}</dd>
+                </div>
+              )}
+              {data.applies_to.deployment_contexts && data.applies_to.deployment_contexts.length > 0 && (
+                <div>
+                  <dt class="text-text-subtle">Contexts</dt>
+                  <dd class="text-text-muted">{data.applies_to.deployment_contexts.join(', ')}</dd>
+                </div>
+              )}
+              {data.applies_to.sectors && data.applies_to.sectors.length > 0 && (
+                <div>
+                  <dt class="text-text-subtle">Sectors</dt>
+                  <dd class="text-text-muted">{data.applies_to.sectors.join(', ')}</dd>
+                </div>
+              )}
+              {data.applies_to.triggers_when && data.applies_to.triggers_when.length > 0 && (
+                <div>
+                  <dt class="text-text-subtle">Triggers when</dt>
+                  <dd class="text-text-muted">
+                    <ul class="list-disc list-inside space-y-0.5">
+                      {data.applies_to.triggers_when.map((t) => <li>{t.replace(/_/g, ' ')}</li>)}
+                    </ul>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        )}
+
+        {data.relationships && (
+          (data.relationships.see_also?.length ||
+           data.relationships.implements?.length ||
+           data.relationships.implemented_by?.length ||
+           data.relationships.parallels_in_other_frameworks?.length) && (
+            <div>
+              <h3 class="eyebrow mb-3">Related</h3>
+              <div class="text-xs space-y-3">
+                {data.relationships.implements && data.relationships.implements.length > 0 && (
+                  <div>
+                    <div class="text-text-subtle mb-1">Implements</div>
+                    <ul class="space-y-1">
+                      {data.relationships.implements.map((rel) => (
+                        <li><a href={relToUrl(rel)} class="text-brand hover:text-brand-hover">{rel}</a></li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {data.relationships.see_also && data.relationships.see_also.length > 0 && (
+                  <div>
+                    <div class="text-text-subtle mb-1">See also</div>
+                    <ul class="space-y-1">
+                      {data.relationships.see_also.map((rel) => (
+                        <li><a href={relToUrl(rel)} class="text-brand hover:text-brand-hover">{rel}</a></li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {data.relationships.parallels_in_other_frameworks && data.relationships.parallels_in_other_frameworks.length > 0 && (
+                  <div>
+                    <div class="text-text-subtle mb-1">Parallels in other frameworks</div>
+                    <ul class="space-y-1 text-text-muted">
+                      {data.relationships.parallels_in_other_frameworks.map((p) => (
+                        <li>{p}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </div>
+          )
+        )}
+
+        {data.citation_url && (
+          <div>
+            <h3 class="eyebrow mb-3">Source</h3>
+            <a
+              href={data.citation_url}
+              target="_blank"
+              rel="noopener"
+              class="text-xs text-brand hover:text-brand-hover break-all"
+            >
+              {data.citation_url}
+            </a>
+          </div>
+        )}
+
+        <!-- Feedback loop -->
+        <div class="pt-6 border-t border-border-subtle">
+          <h3 class="eyebrow mb-3">Found an error?</h3>
+          <p class="text-xs text-text-muted mb-3 leading-relaxed">
+            Corrections from Saudi-licensed counsel and compliance experts are highly valued.
+          </p>
+          <div class="flex flex-col gap-2">
+            <a href={issueUrl} target="_blank" rel="noopener" class="btn-ghost">
+              Open an issue →
+            </a>
+            <a href={editUrl} target="_blank" rel="noopener" class="btn-ghost">
+              Edit on GitHub →
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </article>
+</Base>

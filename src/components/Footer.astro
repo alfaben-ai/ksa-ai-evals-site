@@ -1,0 +1,72 @@
+---
+import Logo from './Logo.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-border-subtle mt-24">
+  <div class="container-content py-12">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+      <div class="col-span-2 md:col-span-1">
+        <Logo variant="full" class="h-7 w-auto mb-4" />
+        <p class="text-sm text-text-muted leading-relaxed">
+          Open-source structured corpus of Saudi AI governance frameworks.
+        </p>
+      </div>
+
+      <div>
+        <h3 class="eyebrow mb-4">Frameworks</h3>
+        <ul class="space-y-2 text-sm">
+          <li><a href="/pdpl/" class="text-text-muted hover:text-text">PDPL</a></li>
+          <li><a href="/sdaia-ai/" class="text-text-muted hover:text-text">SDAIA AI Ethics</a></li>
+          <li><a href="/nca/" class="text-text-muted hover:text-text">NCA ECC</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="eyebrow mb-4">Project</h3>
+        <ul class="space-y-2 text-sm">
+          <li><a href="/demo/" class="text-text-muted hover:text-text">Sample evaluation</a></li>
+          <li><a href="/install/" class="text-text-muted hover:text-text">Use the library</a></li>
+          <li><a href="/about/" class="text-text-muted hover:text-text">About</a></li>
+          <li>
+            <a
+              href="https://github.com/alfaben-ai/ksa-ai-evals"
+              class="text-text-muted hover:text-text"
+              target="_blank" rel="noopener"
+            >GitHub</a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/alfaben-ai/ksa-ai-evals/discussions"
+              class="text-text-muted hover:text-text"
+              target="_blank" rel="noopener"
+            >Discussions</a>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="eyebrow mb-4">ALFABEN</h3>
+        <p class="text-xs text-text-subtle leading-relaxed mb-3">
+          The sovereign agentic AI stack for the GCC.
+        </p>
+        <ul class="space-y-2 text-sm">
+          <li><a href="https://alfaben.app" class="text-text-muted hover:text-text" target="_blank" rel="noopener">alfaben.app</a></li>
+          <li><a href="https://sentinel.alfaben.app" class="text-text-muted hover:text-text" target="_blank" rel="noopener">Sentinel</a></li>
+          <li><a href="mailto:hello@alfaben.app" class="text-text-muted hover:text-text">hello@alfaben.app</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pt-8 border-t border-border-subtle flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs text-text-subtle">
+      <div>
+        <span>&copy; {year} ALFABEN.</span>
+        <span class="ml-2">Apache 2.0 licensed.</span>
+      </div>
+      <div class="max-w-2xl">
+        Reference content, not legal advice. Where the binding Arabic original differs from any English version, the Arabic always controls.
+      </div>
+    </div>
+  </div>
+</footer>

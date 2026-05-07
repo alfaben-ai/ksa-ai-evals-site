@@ -1,0 +1,221 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Install the library"
+  description="Install ksa-ai-evals to evaluate your AI systems against the corpus locally. Python 3.10+, Apache 2.0 licensed, optional Anthropic API integration."
+>
+  <!-- Hero -->
+  <section class="border-b border-border-subtle">
+    <div class="container-content py-16 lg:py-20">
+      <p class="eyebrow mb-6 text-brand">Use the library</p>
+      <h1 class="text-display-lg font-semibold mb-6 max-w-3xl">
+        Run the same evaluation locally.
+      </h1>
+      <p class="text-lg text-text-muted leading-relaxed max-w-3xl">
+        The corpus is just the data. <code class="font-mono text-base">ksa-ai-evals</code>
+        is the Python library that evaluates a real AI system against it. Install
+        it, populate an <code class="font-mono text-base">AISystem</code> object,
+        get a structured compliance report.
+      </p>
+    </div>
+  </section>
+
+  <!-- Quick install -->
+  <section>
+    <div class="container-content py-16">
+      <div class="max-w-3xl">
+        <p class="eyebrow mb-4">Install</p>
+        <h2 class="text-2xl font-semibold mb-6">From PyPI (recommended)</h2>
+        <div class="card mb-6 font-mono text-sm">
+          <span class="text-text-subtle">$</span>
+          <span class="text-text">pip install ksa-ai-evals</span>
+        </div>
+        <p class="text-text-muted leading-relaxed mb-8">
+          Includes everything for rule-based checks (no API key required) and the
+          full corpus accessible via <code class="font-mono text-sm">Corpus.load_default()</code>.
+        </p>
+
+        <h3 class="text-xl font-semibold mb-4 mt-12">With LLM-based checks</h3>
+        <div class="card mb-6 font-mono text-sm">
+          <span class="text-text-subtle">$</span>
+          <span class="text-text">pip install "ksa-ai-evals[llm]"</span>
+        </div>
+        <p class="text-text-muted leading-relaxed mb-4">
+          Adds the optional Anthropic dependency. Required for the four LLM-based
+          checks (privacy notice adequacy, DPIA adequacy, vendor agreement
+          adequacy, fairness evaluation adequacy). Set
+          <code class="font-mono text-sm">ANTHROPIC_API_KEY</code> to enable them;
+          they skip gracefully without it.
+        </p>
+
+        <h3 class="text-xl font-semibold mb-4 mt-12">From source (latest)</h3>
+        <div class="card mb-6 font-mono text-sm">
+          <span class="text-text-subtle">$</span>
+          <span class="text-text">pip install git+https://github.com/alfaben-ai/ksa-ai-evals.git@v0.1.0</span>
+        </div>
+        <p class="text-text-muted leading-relaxed">
+          Pin to a specific tag for stable production usage. Track
+          <code class="font-mono text-sm">main</code> for the latest corpus and
+          checks.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick example -->
+  <section class="border-t border-border-subtle bg-bg-subtle">
+    <div class="container-content py-16">
+      <div class="max-w-3xl">
+        <p class="eyebrow mb-4">Example</p>
+        <h2 class="text-2xl font-semibold mb-6">Five lines to a compliance report.</h2>
+        <pre class="text-sm"><code>{`from ksa_ai_evals import AISystem, evaluate, format_text
+
+system = AISystem(
+    name="My HR Screening AI",
+    privacy_notice_text=open("privacy_notice.md").read(),
+    dpia_text=open("dpia.md").read(),
+    # ... structured fields too: data_categories, lawful_basis, etc.
+)
+
+report = evaluate(system)
+print(format_text(report))`}</code></pre>
+
+        <p class="text-text-muted leading-relaxed mt-6">
+          Without an API key, runs the 14 rule-based checks. With
+          <code class="font-mono text-sm">ANTHROPIC_API_KEY</code> set, dispatches
+          the 4 LLM-based checks too. The
+          <a href="/demo/">sample evaluation</a>
+          shows what the output looks like for a deliberately deficient system.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Three integration paths -->
+  <section>
+    <div class="container-content py-16">
+      <div class="max-w-3xl mb-10">
+        <p class="eyebrow mb-4">Integration paths</p>
+        <h2 class="text-display-md font-semibold">Three ways to use this in production.</h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="card">
+          <h3 class="text-lg font-semibold mb-3">As a CI gate</h3>
+          <p class="text-sm text-text-muted leading-relaxed mb-4">
+            Run evaluations in CI on every change to your privacy notice, DPIA,
+            or AI system metadata. Fail the build on findings above a severity
+            threshold. Treat compliance like tests.
+          </p>
+          <p class="text-xs text-text-subtle">Pattern: pre-commit hook or GitHub Action</p>
+        </div>
+
+        <div class="card">
+          <h3 class="text-lg font-semibold mb-3">As a periodic audit</h3>
+          <p class="text-sm text-text-muted leading-relaxed mb-4">
+            Schedule monthly or quarterly evaluations across all your AI systems.
+            Track findings over time. Generate board-level reports from the
+            structured output.
+          </p>
+          <p class="text-xs text-text-subtle">Pattern: scheduled job + reporting</p>
+        </div>
+
+        <div class="card">
+          <h3 class="text-lg font-semibold mb-3">As a vendored module</h3>
+          <p class="text-sm text-text-muted leading-relaxed mb-4">
+            Apache 2.0. Fork it, embed the corpus into your own compliance tool,
+            extend the checks for your sector. The corpus is structured markdown,
+            usable independent of the Python library.
+          </p>
+          <p class="text-xs text-text-subtle">Pattern: copy what's useful</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Repo links -->
+  <section class="border-t border-border-subtle">
+    <div class="container-content py-16">
+      <div class="max-w-3xl">
+        <p class="eyebrow mb-4">Source &amp; community</p>
+        <h2 class="text-2xl font-semibold mb-6">It's all on GitHub.</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <a
+            href="https://github.com/alfaben-ai/ksa-ai-evals"
+            class="card card-hover"
+            target="_blank" rel="noopener"
+          >
+            <div class="eyebrow text-text-subtle mb-2">Repository</div>
+            <div class="text-base font-semibold mb-1">alfaben-ai/ksa-ai-evals</div>
+            <div class="text-sm text-text-muted">Library, corpus, tests, examples</div>
+          </a>
+          <a
+            href="https://github.com/alfaben-ai/ksa-ai-evals/issues/new/choose"
+            class="card card-hover"
+            target="_blank" rel="noopener"
+          >
+            <div class="eyebrow text-text-subtle mb-2">Issues</div>
+            <div class="text-base font-semibold mb-1">Report an issue</div>
+            <div class="text-sm text-text-muted">Library bugs, corpus corrections, new provisions</div>
+          </a>
+          <a
+            href="https://github.com/alfaben-ai/ksa-ai-evals/discussions"
+            class="card card-hover"
+            target="_blank" rel="noopener"
+          >
+            <div class="eyebrow text-text-subtle mb-2">Discussions</div>
+            <div class="text-base font-semibold mb-1">Ask a question</div>
+            <div class="text-sm text-text-muted">Usage questions, integration patterns, feedback</div>
+          </a>
+          <a
+            href="https://github.com/alfaben-ai/ksa-ai-evals/releases"
+            class="card card-hover"
+            target="_blank" rel="noopener"
+          >
+            <div class="eyebrow text-text-subtle mb-2">Releases</div>
+            <div class="text-base font-semibold mb-1">Changelog &amp; tags</div>
+            <div class="text-sm text-text-muted">Version history, release notes</div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Compatibility / requirements -->
+  <section class="border-t border-border-subtle bg-bg-subtle">
+    <div class="container-content py-16">
+      <div class="max-w-3xl">
+        <p class="eyebrow mb-4">Requirements</p>
+        <h2 class="text-2xl font-semibold mb-6">What you need.</h2>
+        <dl class="grid sm:grid-cols-2 gap-x-12 gap-y-6">
+          <div>
+            <dt class="text-sm text-text-subtle mb-1">Python</dt>
+            <dd class="text-base">3.10 or newer</dd>
+          </div>
+          <div>
+            <dt class="text-sm text-text-subtle mb-1">License</dt>
+            <dd class="text-base">Apache 2.0</dd>
+          </div>
+          <div>
+            <dt class="text-sm text-text-subtle mb-1">Required dependencies</dt>
+            <dd class="text-base">PyYAML</dd>
+          </div>
+          <div>
+            <dt class="text-sm text-text-subtle mb-1">Optional dependencies</dt>
+            <dd class="text-base">anthropic (for LLM checks)</dd>
+          </div>
+          <div>
+            <dt class="text-sm text-text-subtle mb-1">API key</dt>
+            <dd class="text-base">Optional — only for LLM checks</dd>
+          </div>
+          <div>
+            <dt class="text-sm text-text-subtle mb-1">Network access</dt>
+            <dd class="text-base">Required only when running LLM checks</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,30 @@
+---
+export interface Props {
+  framework: 'pdpl' | 'sdaia_ai' | 'nca';
+  size?: 'sm' | 'md';
+  class?: string;
+}
+
+const { framework, size = 'md', class: className = '' } = Astro.props;
+
+const labels = {
+  pdpl: 'PDPL',
+  sdaia_ai: 'SDAIA AI Ethics',
+  nca: 'NCA ECC',
+};
+
+const dotColors = {
+  pdpl: 'bg-framework-pdpl',
+  sdaia_ai: 'bg-framework-sdaia',
+  nca: 'bg-framework-nca',
+};
+
+const sizeClasses = {
+  sm: 'text-[10px]',
+  md: 'text-xs',
+};
+---
+<span class:list={['chip', sizeClasses[size], className]}>
+  <span class:list={['chip-dot', dotColors[framework]]} />
+  <span>{labels[framework]}</span>
+</span>

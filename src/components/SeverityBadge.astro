@@ -1,0 +1,26 @@
+---
+/**
+ * SeverityBadge — used on the demo page to show finding severity.
+ * Mirrors the color treatment from sentinel.alfaben.app dashboard.
+ */
+export interface Props {
+  severity: 'BLOCKER' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFO';
+  mode?: 'RULE' | 'LLM';
+}
+
+const { severity, mode } = Astro.props;
+
+const styles: Record<Props['severity'], string> = {
+  BLOCKER: 'bg-severity-blocker/10 text-severity-blocker border-severity-blocker/30',
+  HIGH: 'bg-severity-high/10 text-severity-high border-severity-high/30',
+  MEDIUM: 'bg-severity-medium/10 text-severity-medium border-severity-medium/30',
+  LOW: 'bg-bg-raised text-text-muted border-border',
+  INFO: 'bg-bg-raised text-text-subtle border-border-subtle',
+};
+---
+<span class:list={['severity-badge border', styles[severity]]}>
+  {severity}
+  {mode && (
+    <span class="ml-1.5 opacity-60 font-normal">{mode}</span>
+  )}
+</span>

@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import Provision from '../../layouts/Provision.astro';
+
+export async function getStaticPaths() {
+  const provisions = await getCollection('provisions',
+    ({ data, id }) => data.framework === 'pdpl' && !id.startsWith('pdpl/_')
+  );
+  return provisions.map((entry) => ({
+    params: {
+      // Convert "pdpl/article_13" to "article-13" for clean URLs
+      slug: entry.slug.replace('pdpl/', '').replace(/_/g, '-'),
+    },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+---
+<Provision entry={entry} />

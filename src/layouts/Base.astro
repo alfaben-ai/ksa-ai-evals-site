@@ -1,0 +1,111 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+export interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  ogImage?: string;
+}
+
+const {
+  title,
+  description = "Open-source structured corpus of Saudi AI governance frameworks: PDPL, SDAIA AI Ethics, NCA Essential Cybersecurity Controls. Maintained by ALFABEN.",
+  canonicalPath,
+  ogImage = "/og-image.png",
+} = Astro.props;
+
+const siteName = "KSA AI Frameworks";
+const fullTitle = title === siteName ? title : `${title} · ${siteName}`;
+const canonicalUrl = canonicalPath
+  ? new URL(canonicalPath, Astro.site).toString()
+  : new URL(Astro.url.pathname, Astro.site).toString();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site).toString()} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content={siteName} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL(ogImage, Astro.site).toString()} />
+
+    <!-- Favicons — full alfaben asset set -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64x64.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/android-chrome-512x512.png" />
+
+    <!-- Theme color — adapts to current theme -->
+    <meta name="theme-color" content="#0A0E1A" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+
+    <!--
+      Theme initialization — runs SYNCHRONOUSLY before paint to set the
+      correct data-theme attribute on <html>. This avoids a flash of
+      wrong theme on initial load.
+
+      Resolution order:
+        1. Saved preference in localStorage (user clicked the toggle before)
+        2. OS preference via prefers-color-scheme
+        3. Default: dark (matches the alfaben brand register)
+    -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('alfaben-theme');
+          var theme;
+          if (saved === 'light' || saved === 'dark') {
+            theme = saved;
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+            theme = 'light';
+          } else {
+            theme = 'dark';
+          }
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          // localStorage unavailable (e.g. blocked) — fall back to dark
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-brand focus:text-text-inverse focus:px-3 focus:py-2 focus:rounded-md"
+    >
+      Skip to content
+    </a>
+
+    <Header />
+
+    <main id="main" class="min-h-[calc(100vh-12rem)]">
+      <slot />
+    </main>
+
+    <Footer />
+  </body>
+</html>

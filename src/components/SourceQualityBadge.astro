@@ -1,0 +1,50 @@
+---
+/**
+ * SourceQualityBadge — visual indicator of how authoritative the provision
+ * text is. Same flag the corpus uses internally; surfacing it on the website
+ * is a transparency commitment, not a marketing detail.
+ *
+ * For files marked `paraphrase_from_secondary_sources`, the badge serves as
+ * an explicit invitation to expert reviewers to send corrections.
+ */
+
+export interface Props {
+  quality?: string;
+  class?: string;
+}
+
+const { quality, class: className = '' } = Astro.props;
+
+if (!quality) return null;
+
+const labels: Record<string, string> = {
+  official_en: 'Official English',
+  official_en_pdf: 'Official PDF',
+  official_translation: 'Official translation',
+  secondary_translation: 'Secondary translation',
+  paraphrase_from_secondary_sources: 'Paraphrase — review welcome',
+  unknown: 'Unverified',
+};
+
+const colors: Record<string, string> = {
+  official_en: 'bg-brand-fade text-brand border-brand-dim',
+  official_en_pdf: 'bg-brand-fade text-brand border-brand-dim',
+  official_translation: 'bg-brand-fade text-brand border-brand-dim',
+  secondary_translation: 'bg-bg-raised text-text-muted border-border',
+  paraphrase_from_secondary_sources: 'bg-bg-raised text-text-muted border-border-strong',
+  unknown: 'bg-bg-raised text-text-subtle border-border',
+};
+
+const label = labels[quality] ?? quality;
+const colorClass = colors[quality] ?? 'bg-bg-raised text-text-muted border-border';
+---
+<span
+  class:list={[
+    'inline-flex items-center px-2 py-0.5 rounded border text-xs',
+    colorClass,
+    className,
+  ]}
+  title={`Source quality: ${quality}`}
+>
+  {label}
+</span>
